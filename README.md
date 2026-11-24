@@ -73,7 +73,6 @@ reverse_cpp/
   reverse_solver.cpp    algoritmi në C++ (JWST, Enterprise) me operatorët e riparimit
 run_cpp.py              kompilon dhe ekzekuton C++, kthen komandat, i verifikon
 verifo.py               verifikon zgjidhjet e ruajtura me vlerësuesin zyrtar
-export_esa.py           i kthen zgjidhjet në formatin e dorëzimit të ESA-s
 src/
   load_problem.py       ngarkimi i problemit
   scoring.py            evaluate(): fitness dhe numri i kubeve të sakta
@@ -81,7 +80,6 @@ src/
   solver_*.py, repair.py  zgjidhësit e hershëm (baseline)
 solutions/
   ISS_reverse_py.json, JWST_cpp.json, Enterprise_cpp.json   zgjidhjet përfundimtare
-  esa/*_submission.json skedarët për dorëzim te ESA
   të tjerët             rezultatet e provave të hershme
 provat/                 skriptet e provave të hershme (shih provat/README.md)
 Challenge/              kodi dhe të dhënat zyrtare të ESA-s (të pandryshuara)
@@ -124,12 +122,6 @@ Verifikon zgjidhjet e ruajtura (disa sekonda):
 ```
 python verifo.py
 python verifo.py --case JWST
-```
-
-Krijon skedarët për dorëzim te [optimize.esa.int](https://optimize.esa.int/submit):
-
-```
-python export_esa.py
 ```
 
 ## Zhvillimi
