@@ -6,3 +6,6 @@ reverse_cpp/work/
 reverse_cpp/*.exe
 reverse_cpp/reverse_solver
 Challenge/ck.ckpt
+optimize_cpp/work/
+optimize_cpp/*.exe
+optimize_cpp/optimizer

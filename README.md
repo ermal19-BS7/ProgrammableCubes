@@ -11,11 +11,14 @@ gjatë gjithë kohës.
 Të tre rastet zgjidhen 100% (çdo kub në vendin dhe tipin e duhur) dhe e kalojnë pragun **fitness ≤ -0.9**.
 Vlerat janë llogaritur me vlerësuesin zyrtar të ESA-s (`Challenge/programmable_cubes_UDP.py`).
 
-| Rasti | Kube | Kube të sakta | Komanda | Fitness | Gjuha | Koha |
-|---|---|---|---|---|---|---|
-| ISS | 148 | 148 / 148 | 830 | **-0.9819** | Python | ~10-20 s |
-| JWST | 643 | 643 / 643 | 5 444 | **-0.9741** | C++ | ~1-3 min |
-| Enterprise | 1 472 | 1 472 / 1 472 | 22 331 | **-0.9678** | C++ | ~2 orë |
+| Rasti | Kube | Kube të sakta | Algoritmi kryesor | Pas optimizimit |
+|---|---|---|---|---|
+| ISS | 148 | 148 / 148 | 830 komanda, -0.9819 | 452 komanda, **-0.9902** |
+| JWST | 643 | 643 / 643 | 5 444 komanda, -0.9741 | 3 537 komanda, **-0.9832** |
+| Enterprise | 1 472 | 1 472 / 1 472 | 22 331 komanda, -0.9678 | 13 204 komanda, **-0.9810** |
+
+Algoritmi kryesor (Python për ISS, C++ për JWST dhe Enterprise) e gjen zgjidhjen; optimizuesi
+(C++) e shkurton pa e prishur. Të dyja nivelet janë verifikuar me vlerësuesin zyrtar.
 
 Si krahasim (baseline), zgjidhësi i parë greedy që i lëviz kubet nga fillimi drejt objektivit
 arriti vetëm -0.85 (ISS), -0.59 (JWST) dhe -0.71 (Enterprise).
@@ -54,6 +57,12 @@ fitness = −(score − offset) / (1 − offset)
 5. **Fix-up nga fillimi** (vetëm Enterprise): kubet e fundit (7) rregullohen me një plan të vogël
    përpara (1 716 komanda), që ekzekutohet para planit kryesor të kthyer mbrapsht.
 
+6. **Optimizuesi (Large Neighborhood Search).** Zgjidhja e gatshme ndahet në lëvizje të një kubi
+   drejt destinacionit të tij. Optimizuesi provon: ta zhvendosë një lëvizje më herët ose më vonë në kohë,
+   të këmbejë destinacionet e dy kubeve të të njëjtit tip kur kjo i afron, dhe të bashkojë dy lëvizje
+   të të njëjtit kub. Çdo lëvizje rillogaritet me BFS dhe ndryshimi pranohet vetëm nëse zgjidhja mbetet
+   e vlefshme dhe me më pak komanda. Me të njëjtin seed dhe numër iteracionesh rezultati është i njëjtë.
+
 | Rasti | Çfarë përdoret |
 |---|---|
 | ISS | hapat 1-3 |
@@ -72,6 +81,9 @@ run_reverse.py          ekzekuton ISS (seed 135)
 reverse_cpp/
   reverse_solver.cpp    algoritmi në C++ (JWST, Enterprise) me operatorët e riparimit
 run_cpp.py              kompilon dhe ekzekuton C++, kthen komandat, i verifikon
+optimize_cpp/
+  optimizer.cpp         optimizuesi që shkurton zgjidhjet
+run_optimize.py         ekzekuton optimizuesin dhe e verifikon rezultatin
 verifo.py               verifikon zgjidhjet e ruajtura me vlerësuesin zyrtar
 src/
   load_problem.py       ngarkimi i problemit
@@ -79,7 +91,8 @@ src/
   export_solution.py    ndërtimi i kromozomit
   solver_*.py, repair.py  zgjidhësit e hershëm (baseline)
 solutions/
-  ISS_reverse_py.json, JWST_cpp.json, Enterprise_cpp.json   zgjidhjet përfundimtare
+  ISS_reverse_py.json, JWST_cpp.json, Enterprise_cpp.json   zgjidhjet e algoritmit kryesor
+  ISS_opt.json, JWST_opt.json, Enterprise_opt.json           zgjidhjet e optimizuara
   të tjerët             rezultatet e provave të hershme
 provat/                 skriptet e provave të hershme (shih provat/README.md)
 Challenge/              kodi dhe të dhënat zyrtare të ESA-s (të pandryshuara)
@@ -116,6 +129,18 @@ nëse ndërpritet, ekzekutimi i radhës vazhdon nga faza e fundit. Për ta nisur
 ```
 python run_cpp.py --case Enterprise --fresh
 ```
+
+Shkurton zgjidhjen me optimizuesin dhe e ruan te `solutions/{rasti}_opt.json`
+(vetëm nëse del më e mirë se ajo që ekziston):
+
+```
+python run_optimize.py --case ISS          # ~2 min
+python run_optimize.py --case JWST         # ~20-30 min
+python run_optimize.py --case Enterprise --input Enterprise_opt.json --iters 20000 --seed 2
+```
+
+Për Enterprise optimizimi nga e para zgjat disa orë; `Enterprise_opt.json` u mor me disa raunde
+të njëpasnjëshme, dhe komanda e fundit vazhdon nga ajo zgjidhje.
 
 Verifikon zgjidhjet e ruajtura (disa sekonda):
 
