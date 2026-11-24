@@ -1,3 +1,5 @@
 numpy
 numba
 matplotlib
+# Per JWST dhe Enterprise duhet edhe kompilatori g++ (p.sh. MSYS2/MinGW ne Windows).
+# Ai nuk instalohet me pip; shih README.md.
