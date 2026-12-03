@@ -389,6 +389,8 @@ int main(int argc,char**argv){
     for(int c=0;c<N;c++){auto it=tt_at.find(S.pos[c]);if(it!=tt_at.end()&&it->second==pb.itype[c]){correct[c]=1;freeT[pb.itype[c]].erase(S.pos[c]);}}
     fprintf(stderr,"resumed %zu cmds correct %d\n",cmds.size(),ncorrect()); }
   if(getenv("PRIO")){ ifstream pf(getenv("PRIO")); int o; while(pf>>o) prioS.insert(o); fprintf(stderr,"prio %zu\n",prioS.size()); }
+  if(getenv("PSEUDO")){ int w0,R0; sscanf(getenv("PSEUDO"),"%d %d",&w0,&R0); if(w0<0||w0>=N){ // kubi nuk ekziston ne kete rast: asgje nuk levizet
+      FILE*f=fopen(argv[4],"w"); for(auto&c:cmds)fprintf(f,"%d %d\n",c.first,c.second); fclose(f); string en=string(argv[4])+".end"; FILE*fe=fopen(en.c_str(),"w"); for(int c=0;c<N;c++)fprintf(fe,"%d %d %d\n",S.pos[c][0],S.pos[c][1],S.pos[c][2]); fclose(fe); fprintf(stderr,"pseudo: kubi %d nuk ekziston\n",w0); exit(0); } }
   if(getenv("PSEUDO")){ int w,R; sscanf(getenv("PSEUDO"),"%d %d",&w,&R); int t=pb.itype[w]; vector<P3> ps; P3 p0=S.pos[w];
     for(int dx=-R;dx<=R;dx++)for(int dy=-R;dy<=R;dy++)for(int dz=-R;dz<=R;dz++){ if(abs(dx)+abs(dy)+abs(dz)>R||abs(dx)+abs(dy)+abs(dz)<2)continue; P3 q={p0[0]+dx,p0[1]+dy,p0[2]+dz}; if(S.at(q[0],q[1],q[2])>=0||tt_at.count(q))continue; bool adj=false; for(int d=0;d<6;d++) if(S.at(q[0]+D6[d][0],q[1]+D6[d][1],q[2]+D6[d][2])>=0) adj=true; if(adj) ps.push_back(q);} 
     fprintf(stderr,"pseudo cells %zu\n",ps.size());

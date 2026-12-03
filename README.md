@@ -1,27 +1,46 @@
 # Programmable Cubes (ESA SpOC 3, Challenge 3)
 
-Projekt në lëndën **Dizajni dhe Analiza e Algoritmeve**. Zgjidhim sfidën
-Programmable Cubes të ESA-s (Space Optimisation Competition 3):
-një grup kubesh që lëvizin duke u rrotulluar rreth njëri-tjetrit duhet të shndërrohet nga një
-konfigurim fillestar në një formë objektiv (ISS, JWST, Enterprise), duke e mbajtur grupin të lidhur
-gjatë gjithë kohës.
+Projekt në lëndën **Dizajni dhe Analiza e Algoritmeve**. Zgjidhim sfidën Programmable Cubes të ESA-s
+(Space Optimisation Competition 3): një grup kubesh që lëvizin duke u rrotulluar rreth njëri-tjetrit
+duhet të shndërrohet nga një konfigurim fillestar në një formë objektiv (ISS, JWST, Enterprise), duke e
+mbajtur grupin të lidhur gjatë gjithë kohës.
+
+## Ekzekutimi
+
+Një skedar i vetëm dhe e njëjta komandë për të tre rastet:
+
+```
+python egzekuto.py --case ISS
+python egzekuto.py --case JWST
+python egzekuto.py --case Enterprise
+```
+
+`python main.py --case ...` bën të njëjtën gjë. Rezultati ruhet te `solutions/{rasti}_final.json`
+(dhe para optimizimit te `{rasti}_final_algoritmi.json`).
+
+Rezultati më i mirë i arritur për secilin rast, i kontrolluar me vlerësuesin zyrtar:
+
+```
+python rezultatet.py
+python rezultatet.py --te-gjitha     # të gjitha zgjidhjet, të renditura
+```
+
+Hapat e ndërmjetëm ruhen te `reverse_cpp/work/egzekuto/`. Nëse ekzekutimi ndërpritet, komanda e
+njëjtë vazhdon nga hapi i fundit; `--fresh` e nis nga e para.
 
 ## Rezultatet
 
-Të tre rastet zgjidhen 100% (çdo kub në vendin dhe tipin e duhur) dhe e kalojnë pragun **fitness ≤ -0.9**.
-Vlerat janë llogaritur me vlerësuesin zyrtar të ESA-s (`Challenge/programmable_cubes_UDP.py`).
+| Rasti | Kube | Kube të sakta | Fitness (`egzekuto.py`) | Mënyra | Koha (afërsisht) |
+|---|---|---|---|---|---|
+| ISS | 148 | 148 / 148 | -0.9891 | B | 5 min |
+| JWST | 643 | 643 / 643 | -0.9815 | B | 1 orë |
+| Enterprise | 1 472 | 1 472 / 1 472 | -0.9789 | A | 3-4 orë |
 
-| Rasti | Kube | Kube të sakta | Algoritmi kryesor | Pas optimizimit |
-|---|---|---|---|---|
-| ISS | 148 | 148 / 148 | 830 komanda, -0.9819 | 452 komanda, **-0.9902** |
-| JWST | 643 | 643 / 643 | 5 444 komanda, -0.9741 | 3 537 komanda, **-0.9832** |
-| Enterprise | 1 472 | 1 472 / 1 472 | 22 331 komanda, -0.9678 | 13 204 komanda, **-0.9810** |
+Rezultatet më të mira të arritura gjatë zhvillimit, me optimizim më të gjatë (`run_optimize.py`), janë
+ISS -0.9902, JWST -0.9832 dhe Enterprise -0.9810; `python rezultatet.py` i shfaq.
 
-Algoritmi kryesor (Python për ISS, C++ për JWST dhe Enterprise) e gjen zgjidhjen; optimizuesi
-(C++) e shkurton pa e prishur. Të dyja nivelet janë verifikuar me vlerësuesin zyrtar.
-
-Si krahasim (baseline), zgjidhësi i parë greedy që i lëviz kubet nga fillimi drejt objektivit
-arriti vetëm -0.85 (ISS), -0.59 (JWST) dhe -0.71 (Enterprise).
+Pragu i projektit është fitness ≤ -0.9. Si krahasim, zgjidhësi i parë greedy që i lëviz kubet nga
+fillimi drejt objektivit arriti vetëm -0.85 (ISS), -0.59 (JWST) dhe -0.71 (Enterprise).
 
 ## Formula e vlerësimit
 
@@ -30,73 +49,64 @@ score   = 0.9 · C/N + 0.1 · (1 − L/Lmax)
 fitness = −(score − offset) / (1 − offset)
 ```
 
-- `C/N`: pjesa e kubeve në vendin e duhur (90% e pikëve)
-- `L/Lmax`: numri i komandave të përdorura ndaj maksimumit (10% e pikëve)
-- `offset`: vlera e konfigurimit fillestar pa asnjë lëvizje, që "mos lëviz asgjë" të japë 0
-
--1 është rezultati më i mirë i mundshëm. Parametrat e secilit rast janë te `Challenge/problems/*.json`.
+`C/N` është pjesa e kubeve në vendin e duhur (90% e pikëve), `L/Lmax` pjesa e komandave të përdorura
+(10%), dhe `offset` vlera e konfigurimit fillestar pa asnjë lëvizje. -1 është rezultati më i mirë.
 
 ## Algoritmi
 
-**Heuristikë greedy ndërtuese me BFS, e zbatuar në problemin e kundërt.**
+`egzekuto.py` përdor të njëjtin algoritëm për të tre rastet:
 
-1. **Problemi i kundërt (backward search).** Konfigurimi fillestar është i hollë (si pemë), ndërsa
-   objektivi është i dendur. Përpara kubet bllokohen në formën e dendur, prandaj e zgjidhim problemin
-   mbrapsht: nisemi nga objektivi dhe i shpërndajmë kubet drejt konfigurimit fillestar. Çdo lëvizje
-   `m` ka të kundërtën `m XOR 1`, kështu që lista e komandave kthehet mbrapsht dhe del zgjidhja e vërtetë.
-2. **BFS për çdo kub.** Për një kub gjejmë rrugën më të shkurtër të lejuar drejt një vendi të lirë të
-   tipit të tij; kubet e tjerë qëndrojnë në vend. Një lëvizje lejohet vetëm nëse grupi mbetet i lidhur.
-3. **Greedy me renditje.** Kubet vendosen një nga një. Së pari mbushen vendet që lidhen me më shumë
-   pjesë të ndërtuara tashmë (`conn`), që forma të mos lërë vrima.
-4. **Riparim lokal (destroy and repair)** për kubet që ngecin:
-   - **dig**: heq përkohësisht deri në 4 kube përreth, e nxjerr kubin e ngecur dhe i kthen të tjerët;
-     nëse dështon, kthehet në gjendjen e ruajtur (rollback);
-   - **evikim**: heq kubet e sakta rreth vendeve të lira dhe e rindërton atë pjesë;
-   - **urë**: kur një kub është i vetmi lidhës i një dege (pikë prerjeje), kube të tjerë krijojnë
-     një lidhje alternative që ai të lirohet.
-5. **Fix-up nga fillimi** (vetëm Enterprise): kubet e fundit (7) rregullohen me një plan të vogël
-   përpara (1 716 komanda), që ekzekutohet para planit kryesor të kthyer mbrapsht.
+- **Zgjidhja e kundërt.** Konfigurimi fillestar është i hollë, objektivi i dendur. E zgjidhim problemin
+  mbrapsht (nga objektivi drejt fillimit), ku kubet bllokohen shumë më rrallë, dhe në fund e kthejmë
+  listën e komandave (lëvizja `m` ka të kundërtën `m XOR 1`).
+- **BFS** gjen për çdo kub rrugën më të shkurtër drejt një vendi të lirë të tipit të tij.
+- **Greedy me renditje `conn`**: kubet vendosen një nga një, së pari në vendet që lidhen me pjesët e
+  ndërtuara, që forma të mos lërë vrima.
+- **Riparim lokal** (Large Neighborhood Search, destroy and repair) për kubet që ngecin: **dig** (heq
+  përkohësisht deri në 4 kube përreth), **evikim** (rindërton pjesën rreth vendeve të lira) dhe **urë**
+  (lidhje alternative për kubet që janë pika prerjeje).
+- **Fix-up nga fillimi**: kubet e fundit rregullohen me një plan të vogël përpara, që ekzekutohet para
+  planit të kthyer.
+- **Optimizuesi** (LNS mbi zgjidhjen e gatshme): e lëviz një kub më herët ose më vonë në kohë, këmben
+  destinacionet e dy kubeve të të njëjtit tip dhe bashkon lëvizjet e të njëjtit kub; një ndryshim
+  pranohet vetëm nëse zgjidhja mbetet e vlefshme dhe më e shkurtër.
 
-6. **Optimizuesi (Large Neighborhood Search).** Zgjidhja e gatshme ndahet në lëvizje të një kubi
-   drejt destinacionit të tij. Optimizuesi provon: ta zhvendosë një lëvizje më herët ose më vonë në kohë,
-   të këmbejë destinacionet e dy kubeve të të njëjtit tip kur kjo i afron, dhe të bashkojë dy lëvizje
-   të të njëjtit kub. Çdo lëvizje rillogaritet me BFS dhe ndryshimi pranohet vetëm nëse zgjidhja mbetet
-   e vlefshme dhe me më pak komanda. Me të njëjtin seed dhe numër iteracionesh rezultati është i njëjtë.
+Hapat e riparimit kombinohen në dy mënyra:
 
-| Rasti | Çfarë përdoret |
-|---|---|
-| ISS | hapat 1-3 |
-| JWST | hapat 1-4 (dig + evikimi i kubit 213) |
-| Enterprise | hapat 1-5, në 7 faza (shih `CONFIG` te `run_cpp.py`) |
+- **Mënyra A, receta me hapa të fiksuar.** U gjet me eksperimente në rastin më të vështirë (Enterprise):
+  rinisje me prioritet, dy raunde evikimi, dy raunde ure, zhvendosja e një kubi dhe fix-up.
+- **Mënyra B, procedura adaptive**, nëse A nuk e plotëson zgjidhjen. Vendimet i merr vetë programi:
+  heq kubet që bllokojnë kubet e ngecur dhe e rinis zgjidhjen, bën raunde riparimi derisa nuk ka më
+  përmirësim, dhe zhvendos një nga një kubet e ngecur para fix-up-it. Nëse një provë nuk mjafton,
+  provon me seed tjetër dhe u jep prioritet kubeve që ngecën.
 
-C++ përdoret vetëm për shpejtësi: kontrollet e lëvizjeve bëhen miliona herë dhe C++ i bën rreth
-300 herë më shpejt se Python. Logjika është e njëjtë me `reverse_solver.py`.
+ISS dhe JWST zgjidhen me mënyrën B, Enterprise me mënyrën A. Ti ekzekuton të njëjtën komandë për të tre.
+
+Pjesa e rëndë është në C++ (`reverse_cpp/reverse_solver.cpp`, `optimize_cpp/optimizer.cpp`) vetëm për
+shpejtësi: kontrollet e lëvizjeve bëhen miliona herë dhe C++ i bën rreth 300 herë më shpejt se Python.
 
 ## Struktura
 
 ```
-main.py                 pika hyrëse: ekzekuton algoritmin për rastin e zgjedhur
-reverse_solver.py       algoritmi në Python (ISS)
-run_reverse.py          ekzekuton ISS (seed 135)
+egzekuto.py             algoritmi universal për të tre rastet
+rezultatet.py           shfaq rezultatin më të mirë për secilin rast
+main.py                 e njëjta gjë si egzekuto.py
+verifo.py               verifikon zgjidhjet përfundimtare
 reverse_cpp/
-  reverse_solver.cpp    algoritmi në C++ (JWST, Enterprise) me operatorët e riparimit
-run_cpp.py              kompilon dhe ekzekuton C++, kthen komandat, i verifikon
+  reverse_solver.cpp    zgjidhja e kundërt dhe operatorët e riparimit (C++)
 optimize_cpp/
-  optimizer.cpp         optimizuesi që shkurton zgjidhjet
-run_optimize.py         ekzekuton optimizuesin dhe e verifikon rezultatin
-verifo.py               verifikon zgjidhjet e ruajtura me vlerësuesin zyrtar
+  optimizer.cpp         optimizuesi (C++)
 src/
   load_problem.py       ngarkimi i problemit
   scoring.py            evaluate(): fitness dhe numri i kubeve të sakta
-  export_solution.py    ndërtimi i kromozomit
   solver_*.py, repair.py  zgjidhësit e hershëm (baseline)
-solutions/
-  ISS_reverse_py.json, JWST_cpp.json, Enterprise_cpp.json   zgjidhjet e algoritmit kryesor
-  ISS_opt.json, JWST_opt.json, Enterprise_opt.json           zgjidhjet e optimizuara
-  të tjerët             rezultatet e provave të hershme
-provat/                 skriptet e provave të hershme (shih provat/README.md)
+solutions/              zgjidhjet; {rasti}_final.json janë përfundimtaret
+provat/                 skriptet e provave të hershme
 Challenge/              kodi dhe të dhënat zyrtare të ESA-s (të pandryshuara)
 ```
+
+Versionet e mëparshme, me parametra të zgjedhur me dorë për secilin rast (`run_reverse.py`,
+`reverse_solver.py`, `run_cpp.py`, `run_optimize.py`), mbeten si pjesë e zhvillimit.
 
 ## Instalimi
 
@@ -104,54 +114,5 @@ Challenge/              kodi dhe të dhënat zyrtare të ESA-s (të pandryshuara
 pip install -r requirements.txt
 ```
 
-Për JWST dhe Enterprise duhet edhe **g++**. Në Windows:
-
-```
-winget install BrechtSanders.WinLibs.POSIX.UCRT
-g++ --version
-```
-
-`run_cpp.py` e kompilon `reverse_cpp/reverse_solver.cpp` vetë herën e parë.
-
-## Ekzekutimi
-
-Gjen zgjidhjen nga e para dhe e ruan te `solutions/`:
-
-```
-python main.py --case ISS
-python main.py --case JWST
-python main.py --case Enterprise
-```
-
-Enterprise ekzekutohet në 7 faza. Rezultatet e ndërmjetme ruhen te `reverse_cpp/work/`, kështu që
-nëse ndërpritet, ekzekutimi i radhës vazhdon nga faza e fundit. Për ta nisur nga e para:
-
-```
-python run_cpp.py --case Enterprise --fresh
-```
-
-Shkurton zgjidhjen me optimizuesin dhe e ruan te `solutions/{rasti}_opt.json`
-(vetëm nëse del më e mirë se ajo që ekziston):
-
-```
-python run_optimize.py --case ISS          # ~2 min
-python run_optimize.py --case JWST         # ~20-30 min
-python run_optimize.py --case Enterprise --input Enterprise_opt.json --iters 20000 --seed 2
-```
-
-Për Enterprise optimizimi nga e para zgjat disa orë; `Enterprise_opt.json` u mor me disa raunde
-të njëpasnjëshme, dhe komanda e fundit vazhdon nga ajo zgjidhje.
-
-Verifikon zgjidhjet e ruajtura (disa sekonda):
-
-```
-python verifo.py
-python verifo.py --case JWST
-```
-
-## Zhvillimi
-
-Fillimisht u provuan zgjidhës që i lëvizin kubet përpara (greedy, sweep, hybrid, IDA*, LNS).
-Ata ngecnin kur forma objektiv bëhej e dendur dhe nuk e kaluan -0.9 (më i miri: ISS -0.9421).
-Kalimi te problemi i kundërt e zgjidhi ISS-in, ndërsa JWST dhe Enterprise kërkuan operatorët e
-riparimit. Kodi i këtyre provave është te `provat/` dhe `src/solver_*.py`.
+Duhet edhe **g++** (në Windows: `winget install BrechtSanders.WinLibs.POSIX.UCRT`, pastaj `g++ --version`).
+`egzekuto.py` i kompilon programet C++ vetë herën e parë.
