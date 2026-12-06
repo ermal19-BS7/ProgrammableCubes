@@ -3,7 +3,7 @@
     python rezultatet.py              (rezultati me i mire per secilin rast)
     python rezultatet.py --te-gjitha  (te gjitha zgjidhjet e gjetura, te renditura)
 
-Kontrollon cdo zgjidhje te solutions/ me vleresuesin zyrtar te ESA-s dhe zgjedh
+Kontrollon cdo zgjidhje te solutions/ (edhe te solutions/provat/) me vleresuesin zyrtar te ESA-s dhe zgjedh
 ate me fitness me te ulet (me te mire).
 """
 import argparse
@@ -40,13 +40,15 @@ a = ap.parse_args()
 # skedaret lexohen para load_problem, sepse ai e ndryshon folderin e punes
 found = {case: [] for case in CASES}
 for case in CASES:
-    for path in sorted(glob.glob(os.path.join(ROOT, "solutions", f"{case}_*.json"))):
+    paths = glob.glob(os.path.join(ROOT, "solutions", f"{case}_*.json"))
+    paths += glob.glob(os.path.join(ROOT, "solutions", "provat", f"{case}_*.json"))
+    for path in sorted(paths):
         try:
             cmds = read_commands(path)
         except (ValueError, KeyError, TypeError, IndexError):
             cmds = None
         if cmds:
-            found[case].append((os.path.basename(path), cmds))
+            found[case].append((os.path.relpath(path, os.path.join(ROOT, "solutions")).replace(os.sep, "/"), cmds))
 
 from src.load_problem import load_problem
 from src.scoring import evaluate

@@ -1,17 +1,22 @@
 """Shkurton zgjidhjen perfundimtare te nje rasti me optimizuesin C++ dhe e verifikon.
 
 Perdorimi:
-    python run_optimize.py --case ISS          (rreth 2 minuta)
-    python run_optimize.py --case JWST         (rreth 15 minuta)
-    python run_optimize.py --case Enterprise   (disa ore)
+    python versionet_e_meparshme/run_optimize.py --case ISS          (rreth 2 minuta)
+    python versionet_e_meparshme/run_optimize.py --case JWST         (rreth 15 minuta)
+    python versionet_e_meparshme/run_optimize.py --case Enterprise   (disa ore)
 
 Hyrja: zgjidhja e algoritmit kryesor te solutions/ (p.sh. JWST_cpp.json).
 Dalja: solutions/{rasti}_opt.json, vetem nese eshte me e mire se ajo qe ekziston.
 Me te njejtin numer iteracionesh dhe seed rezultati del gjithmone i njejte.
 
 Per te vazhduar optimizimin nga zgjidhja e optimizuar ekzistuese:
-    python run_optimize.py --case Enterprise --input Enterprise_opt.json --iters 20000 --seed 2
+    python versionet_e_meparshme/run_optimize.py --case Enterprise --input Enterprise_opt.json --iters 20000 --seed 2
 """
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+
 import argparse
 import json
 import os

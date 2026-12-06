@@ -1,13 +1,18 @@
 """Ekzekuton algoritmin e kundert (C++) per JWST ose Enterprise, kthen komandat dhe i verifikon.
 
 Perdorimi:
-    python run_cpp.py --case JWST          (rreth 1 minute)
-    python run_cpp.py --case Enterprise    (rreth 1.5 - 2 ore)
-    python run_cpp.py --case Enterprise --fresh   (fshin rezultatet e ndermjetme dhe fillon nga e para)
+    python versionet_e_meparshme/run_cpp.py --case JWST          (rreth 1 minute)
+    python versionet_e_meparshme/run_cpp.py --case Enterprise    (rreth 1.5 - 2 ore)
+    python versionet_e_meparshme/run_cpp.py --case Enterprise --fresh   (fshin rezultatet e ndermjetme dhe fillon nga e para)
 
 Enterprise ekzekutohet ne faza. Pas cdo faze ruhet rezultati ne reverse_cpp/work,
 keshtu qe nese nderpritet, ekzekutimi i radhes vazhdon nga faza e fundit e perfunduar.
 """
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+
 import argparse
 import json
 import os

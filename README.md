@@ -36,7 +36,7 @@ njëjtë vazhdon nga hapi i fundit; `--fresh` e nis nga e para.
 | JWST | 643 | 643 / 643 | -0.9815 | B | 1 orë |
 | Enterprise | 1 472 | 1 472 / 1 472 | -0.9789 | A | 3-4 orë |
 
-Rezultatet më të mira të arritura gjatë zhvillimit, me optimizim më të gjatë (`run_optimize.py`), janë
+Rezultatet më të mira të arritura gjatë zhvillimit, me optimizim më të gjatë (`versionet_e_meparshme/run_optimize.py`), janë
 ISS -0.9902, JWST -0.9832 dhe Enterprise -0.9810; `python rezultatet.py` i shfaq.
 
 Pragu i projektit është fitness ≤ -0.9. Si krahasim, zgjidhësi i parë greedy që i lëviz kubet nga
@@ -88,25 +88,29 @@ shpejtësi: kontrollet e lëvizjeve bëhen miliona herë dhe C++ i bën rreth 30
 ## Struktura
 
 ```
-egzekuto.py             algoritmi universal për të tre rastet
-rezultatet.py           shfaq rezultatin më të mirë për secilin rast
-main.py                 e njëjta gjë si egzekuto.py
-verifo.py               verifikon zgjidhjet përfundimtare
+egzekuto.py               kodi kryesor: një skedar për të tre rastet
+rezultatet.py             shfaq rezultatin më të mirë për secilin rast
+verifo.py                 verifikon zgjidhjet përfundimtare
+main.py                   e njëjta gjë si egzekuto.py
 reverse_cpp/
-  reverse_solver.cpp    zgjidhja e kundërt dhe operatorët e riparimit (C++)
+  reverse_solver.cpp      zgjidhja e kundërt dhe operatorët e riparimit (C++)
 optimize_cpp/
-  optimizer.cpp         optimizuesi (C++)
+  optimizer.cpp           optimizuesi (C++)
 src/
-  load_problem.py       ngarkimi i problemit
-  scoring.py            evaluate(): fitness dhe numri i kubeve të sakta
+  load_problem.py         ngarkimi i problemit
+  scoring.py              evaluate(): fitness dhe numri i kubeve të sakta
+  export_solution.py      ndërtimi i kromozomit
   solver_*.py, repair.py  zgjidhësit e hershëm (baseline)
-solutions/              zgjidhjet; {rasti}_final.json janë përfundimtaret
-provat/                 skriptet e provave të hershme
-Challenge/              kodi dhe të dhënat zyrtare të ESA-s (të pandryshuara)
+solutions/
+  {rasti}_final.json      zgjidhjet përfundimtare të egzekuto.py
+  {rasti}_opt.json        rezultatet më të mira (optimizim më i gjatë)
+  {rasti}_cpp.json, ISS_reverse_py.json   zgjidhjet e versioneve të mëparshme
+  provat/                 rezultatet e provave të hershme
+versionet_e_meparshme/    versionet para egzekuto.py, me parametra për secilin rast
+provat/                   skriptet e provave të hershme
+report/raporti.pdf        raporti i projektit
+Challenge/                kodi dhe të dhënat zyrtare të ESA-s (të pandryshuara)
 ```
-
-Versionet e mëparshme, me parametra të zgjedhur me dorë për secilin rast (`run_reverse.py`,
-`reverse_solver.py`, `run_cpp.py`, `run_optimize.py`), mbeten si pjesë e zhvillimit.
 
 ## Instalimi
 
